@@ -1,11 +1,15 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations, unstable_setRequestLocale } from "next-intl/server";
+import {
+  getMessages,
+  getTranslations,
+  unstable_setRequestLocale,
+} from "next-intl/server";
 import localFont from "next/font/local";
 import { LOCALES } from "@/constants/locales";
 import { SITE_CONFIG } from "@/constants/metadata";
 import { JetBrains_Mono, Fira_Code } from "next/font/google";
-import { AnimationProvider } from "@/contexts/AnimationContext";
 import { getBlobSources } from "@/lib/getBlobSources";
+import { localizedAlternates, localizedUrl } from "@/lib/localizedUrl";
 import Background from "@/components/background";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
@@ -34,6 +38,12 @@ export async function generateMetadata({
   params: { locale: string };
 }) {
   const t = await getTranslations({ locale });
+  const shareImage = {
+    url: `${SITE_CONFIG.url}/og-${locale}.png`,
+    width: 1200,
+    height: 630,
+    alt: t("homeMetaTitle"),
+  };
 
   return {
     title: {
@@ -55,10 +65,15 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       locale: locale,
-      url: `${SITE_CONFIG.url}/${locale}`,
+      url: localizedUrl(locale),
       title: t("homeMetaTitle"),
       description: t("homeMetaDescription"),
       siteName: SITE_CONFIG.name,
+      images: [shareImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [shareImage],
     },
     robots: {
       index: true,
@@ -71,12 +86,7 @@ export async function generateMetadata({
         "max-snippet": -1,
       },
     },
-    alternates: {
-      languages: {
-        en: `${SITE_CONFIG.url}/en`,
-        es: `${SITE_CONFIG.url}/es`,
-      },
-    },
+    alternates: localizedAlternates(locale),
   };
 }
 
@@ -101,12 +111,10 @@ export default async function LocaleLayout({
       className={`${Renogare.className} ${jetBrainsMono.variable} ${firaCode.variable}`}
     >
       <NextIntlClientProvider messages={messages}>
-        <AnimationProvider>
-          <main className="w-full min-h-screen overflow-x-hidden relative">
-            <Background blobSources={blobSources} />
-            {children}
-          </main>
-        </AnimationProvider>
+        <main className="w-full min-h-screen overflow-x-hidden relative">
+          <Background blobSources={blobSources} />
+          {children}
+        </main>
       </NextIntlClientProvider>
       <Analytics />
     </div>

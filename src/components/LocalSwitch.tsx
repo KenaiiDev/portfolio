@@ -2,21 +2,17 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { useAnimation } from "@/contexts/AnimationContext";
 
 type Props = {
   locale: string;
-  path?: string;
 };
 
-export default function LocalSwitch({ locale, path = "" }: Props) {
+export default function LocalSwitch({ locale }: Props) {
   const router = useRouter();
-  const { pauseAnimations } = useAnimation();
 
   const handleLocaleChange = (newLocale: string) => {
     if (newLocale !== locale) {
-      pauseAnimations();
-      router.replace(`/${newLocale}${path}`);
+      router.replace(`/${newLocale}`);
     }
   };
 
